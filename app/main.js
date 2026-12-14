@@ -27,6 +27,8 @@ function encodeBulkString(data) {
 
 //Main server
 
+const store = new Map();
+
 const server = net.createServer((connection) => {
   // Handle connection
   connection.on("data", (data) => {
@@ -39,16 +41,19 @@ const server = net.createServer((connection) => {
       connection.write(encodeBulkString(message));
     }
     else if(command === "SET") {
-      const key = data.toString().trim().split("\r\n")[4];
-      const value = data.toString().trim().split("\r\n")[6];
+      const parts = data.toString().trim().split("\r\n");
+      const key = parts[4];
+      const value = parts[6];
+      store.set(key, value);
       connection.write('+OK\r\n');
     }
     else if(command === "GET") {
-      const key = data.toString().trim().split("\r\n")[4];
-      connection.write(encodeBulkString("blueberry"));
+      const parts = data.toString().trim().split("\r\n");
+      const key = parts[4];
+      const value = store.get(key);
+      connection.write(encodeBulkString(value));
     }
   });
 });
-
 
 server.listen(6379, "127.0.0.1");
