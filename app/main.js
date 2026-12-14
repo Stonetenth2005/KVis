@@ -7,7 +7,7 @@ console.log("Logs from your program will appear here!");
 const server = net.createServer((connection) => {
   // Handle connection
   connection.on("ping", () => {
-    connection.write("+PONG\r\n");
+    connection.write('+PONG\r\n');
   });
 });
 
