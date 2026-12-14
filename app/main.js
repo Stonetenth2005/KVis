@@ -38,6 +38,15 @@ const server = net.createServer((connection) => {
       const message = data.toString().trim().split("\r\n")[4];
       connection.write(encodeBulkString(message));
     }
+    else if(command === "SET") {
+      const key = data.toString().trim().split("\r\n")[4];
+      const value = data.toString().trim().split("\r\n")[6];
+      connection.write('+OK\r\n');
+    }
+    else if(command === "GET") {
+      const key = data.toString().trim().split("\r\n")[4];
+      connection.write(encodeBulkString("value"));
+    }
   });
 });
 
