@@ -44,14 +44,25 @@ const server = net.createServer((connection) => {
       const parts = data.toString().trim().split("\r\n");
       const key = parts[4];
       const value = parts[6];
-      store.set(key, value);
+      // Optional: SET key value PX <milliseconds>
+      let expiresAt = null;
+      if (parts[8] && parts[8].toUpperCase() === "PX") {
+        expiresAt = Date.now() + parseInt(parts[10], 10);
+      }
+      store.set(key, { value, expiresAt });
       connection.write('+OK\r\n');
     }
     else if(command === "GET") {
       const parts = data.toString().trim().split("\r\n");
       const key = parts[4];
-      const value = store.get(key);
-      connection.write(encodeBulkString(value));
+      const entry = store.get(key);
+      // Lazy expiry: drop the key if its PX deadline has passed
+      if (entry && entry.expiresAt !== null && Date.now() >= entry.expiresAt) {
+        store.delete(key);
+        connection.write(encodeBulkString(null));
+      } else {
+        connection.write(encodeBulkString(entry ? entry.value : null));
+      }
     }
   });
 });
