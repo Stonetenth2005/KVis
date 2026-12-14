@@ -45,7 +45,7 @@ const server = net.createServer((connection) => {
     }
     else if(command === "GET") {
       const key = data.toString().trim().split("\r\n")[4];
-      connection.write(encodeBulkString("bar"));
+      connection.write(encodeBulkString("blueberry"));
     }
   });
 });
