@@ -6,6 +6,11 @@ console.log("Logs from your program will appear here!");
 // Uncomment the code below to pass the first stage
 const server = net.createServer((connection) => {
   // Handle connection
+  connection.on("ping", ()=>{
+    console.log("PONG");
+  })
 });
+
+
 
 server.listen(6379, "127.0.0.1");
