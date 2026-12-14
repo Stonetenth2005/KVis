@@ -4,7 +4,10 @@ const net = require("net");
 console.log("Logs from your program will appear here!");
 
 const responseParser = (data) => {
-  return data.toString().trim().toUpperCase();
+  // RESP array: *N\r\n$len\r\narg\r\n... -> returns the command name, uppercased
+  const parts = data.toString().split("\r\n");
+  if (parts[0][0] !== "*") return parts[0].trim().toUpperCase(); // inline command fallback
+  return (parts[2] || "").toUpperCase(); // parts[1] is the $len line
 }
 
 function encodeBulkString(data) {
@@ -22,7 +25,8 @@ function encodeBulkString(data) {
   return Buffer.concat([header, payload, footer]);
 }
 
-// Uncomment the code below to pass the first stage
+//Main server
+
 const server = net.createServer((connection) => {
   // Handle connection
   connection.on("data", (data) => {
@@ -31,7 +35,7 @@ const server = net.createServer((connection) => {
       connection.write('+PONG\r\n');
     }
     else if(command === "ECHO") {
-      const message = data.toString().trim().split(' ')[1];
+      const message = data.toString().trim().split("\r\n")[4];
       connection.write(encodeBulkString(message));
     }
   });
