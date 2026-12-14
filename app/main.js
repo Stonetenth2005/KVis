@@ -4,7 +4,7 @@ const net = require("net");
 console.log("Logs from your program will appear here!");
 
 const responseParser = (data) => {
-  const command = data.toString().trim().toUpperCase();
+  return data.toString().trim().toUpperCase();
 }
 
 function encodeBulkString(data) {
